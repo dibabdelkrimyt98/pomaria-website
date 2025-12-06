@@ -1,0 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.input {
+  @apply w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736] outline-none;
+}
