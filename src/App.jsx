@@ -1,3 +1,4 @@
+import emailjs from "@emailjs/browser";
 import {
   ArrowRight,
   CheckCircle2,
@@ -18,6 +19,8 @@ import { useCallback, useEffect, useState } from 'react';
 import BoiteDecoupes from "./assets/boite_decoupes.jpg";
 import pomariaImg from "./assets/pomaria.jpg";
 import Rouleaux from "./assets/rouleaux.jpg";
+
+
 // =======================================================================
 // SECTION 1: SHARED UI COMPONENTS
 // =======================================================================
@@ -25,14 +28,13 @@ import Rouleaux from "./assets/rouleaux.jpg";
 /**
  * Custom Button Component
  */
-const Button = ({ children, variant = 'primary', className = '', ...props }) => {
-  const baseStyles = "px-6 py-3 rounded-full font-medium transition-all duration-300 transform hover:-translate-y-1 shadow-lg flex items-center gap-2 justify-center";
-  
+const Button = ({ children, variant = "primary", className = "", ...props }) => {
+  const baseStyles =
+    "px-6 py-3 rounded-full font-medium transition-all duration-300 transform hover:-translate-y-1 shadow-lg flex items-center gap-2 justify-center";
+
   const variants = {
-    primary: "bg-[#D97736] text-white hover:bg-[#c26225] border-2 border-[#D97736]",
-    secondary: "bg-transparent text-white border-2 border-white hover:bg-white/10",
-    outline: "bg-transparent text-[#3E2B20] border-2 border-[#3E2B20] hover:bg-[#3E2B20] hover:text-white",
-    dark: "bg-[#3E2B20] text-white hover:bg-[#2a1d15]"
+    primary: "bg-[#D97736] text-white hover:bg-[#b7652d]",
+    secondary: "bg-gray-200 text-[#3E2B20] hover:bg-gray-300",
   };
 
   return (
@@ -505,113 +507,229 @@ const ProductsSection = ({ scrollToSection }) => (
 /**
  * Contact Section
  */
-const ContactSection = () => (
-  <section id="contact" className="py-24 bg-[#FFF4EC]">
-    <div className="max-w-7xl mx-auto px-4 md:px-8">
-      <SectionTitle title="Contactez-Nous" subtitle="Parlons de votre projet" />
+const ContactSection = () => {
+  const [form, setForm] = useState({
+    name: "",
+    company: "",
+    email: "",
+    phone: "",
+    message: "",
+  });
+
+  const [status, setStatus] = useState("");
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const sendEmail = (e) => {
+    e.preventDefault();
+    setStatus("loading");
+
+    emailjs
+      .send(
+        "service_v5cpysp",       // ex: service_123abc
+        "template_lfgxol9",      // ex: template_xxx
+        form,
+        "h9x0PpZ0hmANt51ja"         // ex: Qz3Hk8pL0ABCDE
+      )
+      .then(
+        () => {
+          setStatus("success");
+          setForm({
+            name: "",
+            company: "",
+            email: "",
+            phone: "",
+            message: "",
+          });
+        },
+        () => {
+          setStatus("error");
+        }
+      );
+  };
+
+  return (
+    <section id="contact" className="py-24 bg-[#FFF4EC]">
+      <div className="max-w-7xl mx-auto px-4 md:px-8">
+        <SectionTitle title="Contactez-Nous" subtitle="Parlons de votre projet" />
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 bg-white rounded-2xl shadow-xl overflow-hidden">
+          {/* INFO GAUCHE */}
+          <div className="bg-[#3E2B20] p-10 text-white flex flex-col justify-between">
+            {/* (ta partie info reste identique) */}
+            <div className="bg-[#3E2B20] p-10 text-white flex flex-col justify-between">
+  <div>
+    <h3 className="text-2xl font-bold mb-6">Informations</h3>
+    <p className="text-gray-300 mb-8">
+      Notre équipe commerciale est à votre disposition pour étudier vos besoins
+      et vous proposer la meilleure solution technique et économique.
+    </p>
+
+    <div className="space-y-6">
       
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 bg-white rounded-2xl shadow-xl overflow-hidden">
-        {/* Contact Info */}
-        <div className="bg-[#3E2B20] p-10 text-white flex flex-col justify-between">
-          <div>
-            <h3 className="text-2xl font-bold mb-6">Informations</h3>
-            <p className="text-gray-300 mb-8">
-              Notre équipe commerciale est à votre disposition pour étudier vos besoins et vous proposer la meilleure solution technique et économique.
-            </p>
-            
-            <div className="space-y-6">
-              <div className="flex items-start gap-4">
-                <MapPin className="w-6 h-6 text-[#D97736] mt-1" />
-                <div>
-                  <p className="font-bold text-sm uppercase tracking-wider text-gray-400">Adresse</p>
-                  <p>Zone Industrielle, Lot N°45</p>
-                  <p>Sidi Bel Abbès, 22000, Algérie</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start gap-4">
-                <Phone className="w-6 h-6 text-[#D97736] mt-1" />
-                <div>
-                  <p className="font-bold text-sm uppercase tracking-wider text-gray-400">Téléphone</p>
-                  <p>+213 (0) 48 55 XX XX</p>
-                  <p>+213 (0) 661 XX XX XX</p>
-                </div>
-              </div>
-              
-              <div className="flex items-start gap-4">
-                <Mail className="w-6 h-6 text-[#D97736] mt-1" />
-                <div>
-                  <p className="font-bold text-sm uppercase tracking-wider text-gray-400">Email</p>
-                  <p>contact@pomaria-dz.com</p>
-                  <p>commercial@pomaria-dz.com</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-4">
-                <Clock className="w-6 h-6 text-[#D97736] mt-1" />
-                <div>
-                  <p className="font-bold text-sm uppercase tracking-wider text-gray-400">Horaires</p>
-                  <p>Dim - Jeu : 08h00 - 16h30</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-12">
-            <div className="flex gap-4">
-              {/* Social placeholders */}
-              <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#D97736] transition-colors cursor-pointer">
-                <span className="font-bold">fb</span>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#D97736] transition-colors cursor-pointer">
-                <span className="font-bold">in</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Contact Form */}
-        <div className="lg:col-span-2 p-10">
-          <h3 className="text-2xl font-bold text-[#3E2B20] mb-6">Envoyez-nous un message</h3>
-          <form className="space-y-6" onSubmit={(e) => e.preventDefault()}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">Nom Complet</label>
-                <input type="text" className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736] outline-none transition-all" placeholder="Votre nom" />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">Entreprise</label>
-                <input type="text" className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736] outline-none transition-all" placeholder="Nom de votre société" />
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">Email</label>
-                <input type="email" className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736] outline-none transition-all" placeholder="exemple@email.com" />
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-gray-700 mb-2">Téléphone</label>
-                <input type="tel" className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736] outline-none transition-all" placeholder="05 XX XX XX XX" />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-bold text-gray-700 mb-2">Message</label>
-              <textarea rows="4" className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736] outline-none transition-all resize-none" placeholder="Décrivez votre besoin en emballage..."></textarea>
-            </div>
-
-            <div className="flex justify-end">
-              <Button type="submit" variant="primary" className="w-full md:w-auto">
-                Envoyer le Message
-              </Button>
-            </div>
-          </form>
+      <div className="flex items-start gap-4">
+        <MapPin className="w-6 h-6 text-[#D97736] mt-1" />
+        <div>
+          <p className="font-bold text-sm uppercase tracking-wider text-gray-400">
+            Adresse
+          </p>
+          <p>Zone Industrielle, Lot N°45</p>
+          <p>Sidi Bel Abbès, 22000, Algérie</p>
         </div>
       </div>
+
+      <div className="flex items-start gap-4">
+        <Phone className="w-6 h-6 text-[#D97736] mt-1" />
+        <div>
+          <p className="font-bold text-sm uppercase tracking-wider text-gray-400">
+            Téléphone
+          </p>
+          <p>+213 (0) 48 55 XX XX</p>
+          <p>+213 (0) 661 XX XX XX</p>
+        </div>
+      </div>
+
+      <div className="flex items-start gap-4">
+        <Mail className="w-6 h-6 text-[#D97736] mt-1" />
+        <div>
+          <p className="font-bold text-sm uppercase tracking-wider text-gray-400">
+            Email
+          </p>
+          <p>contact@pomaria-dz.com</p>
+          <p>commercial@pomaria-dz.com</p>
+        </div>
+      </div>
+
+      <div className="flex items-start gap-4">
+        <Clock className="w-6 h-6 text-[#D97736] mt-1" />
+        <div>
+          <p className="font-bold text-sm uppercase tracking-wider text-gray-400">
+            Horaires
+          </p>
+          <p>Dim - Jeu : 08h00 - 16h30</p>
+        </div>
+      </div>
+
     </div>
-  </section>
-);
+  </div>
+
+  <div className="mt-12">
+    <div className="flex gap-4">
+      <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#D97736] transition-colors cursor-pointer">
+        <span className="font-bold">fb</span>
+      </div>
+      <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-[#D97736] transition-colors cursor-pointer">
+        <span className="font-bold">in</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+          </div>
+
+          {/* FORMULAIRE */}
+          <div className="lg:col-span-2 p-10">
+            <h3 className="text-2xl font-bold text-[#3E2B20] mb-6">Envoyez-nous un message</h3>
+
+            <form className="space-y-6" onSubmit={sendEmail}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    Nom Complet
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={form.name}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 
+                    focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736] outline-none transition-all"
+                    placeholder="Votre nom"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">
+                    Entreprise
+                  </label>
+                  <input
+                    type="text"
+                    name="company"
+                    value={form.company}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 
+                    focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736]"
+                    placeholder="Nom de votre société"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 
+                    focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736]"
+                    placeholder="exemple@email.com"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">Téléphone</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    value={form.phone}
+                    onChange={handleChange}
+                    className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 
+                    focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736]"
+                    placeholder="05 XX XX XX XX"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2">Message</label>
+                <textarea
+                  rows="4"
+                  name="message"
+                  value={form.message}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 rounded-lg bg-gray-50 border border-gray-200 
+                  focus:border-[#D97736] focus:ring-1 focus:ring-[#D97736] resize-none"
+                  placeholder="Décrivez votre besoin en emballage..."
+                  required
+                ></textarea>
+              </div>
+
+              <div className="flex justify-end">
+                <Button type="submit" variant="primary" className="w-full md:w-auto">
+                  Envoyer le Message
+                </Button>
+              </div>
+
+              {/* Messages de feedback */}
+              {status === "success" && (
+                <p className="text-green-600 mt-4">Message envoyé avec succès 🎉</p>
+              )}
+              {status === "error" && (
+                <p className="text-red-600 mt-4">Erreur d’envoi. Veuillez réessayer.</p>
+              )}
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
 
 
 // =======================================================================
